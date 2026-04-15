@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brain Dump</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue-50:#f0f6ff; --blue-100:#dbeafe; --blue-200:#bfdbfe;
+  --blue-300:#93c5fd; --blue-400:#60a5fa; --blue-500:#3b82f6;
+  --blue-600:#2563eb; --blue-700:#1d4ed8; --blue-800:#1e3a5f;
+  --r-sm:8px; --r-md:12px; --r-xl:22px;
+}
+[data-theme="light"] {
+  --bg-page:#eef4fb; --bg-widget:#ffffff; --bg-surface:#f4f8fd;
+  --bg-input:#f8fbff; --bg-header:#1e3a5f;
+  --border:#d0dff0; --border-md:#b8cfea;
+  --text-primary:#1a2d3e; --text-secondary:#3d5a73;
+  --text-muted:#6b8caa; --text-faint:#9bb5cc;
+  --text-on-dark:#e8f0f8; --text-on-dark2:#93c5fd;
+  --acc-now:#c2714f; --acc-now-bg:#fdeee8; --acc-now-br:#f8c4ad;
+  --acc-later:#b45309; --acc-later-bg:#fef3c7; --acc-later-br:#fcd34d;
+  --acc-letgo:#0d9488; --acc-letgo-bg:#e6f7f5; --acc-letgo-br:#99e6de;
+  --shadow:0 4px 30px rgba(30,58,95,0.10);
+}
+[data-theme="dark"] {
+  --bg-page:#0d1b2a; --bg-widget:#142236; --bg-surface:#1a2d40;
+  --bg-input:#1f3347; --bg-header:#0f1d2b;
+  --border:#234060; --border-md:#2d5070;
+  --text-primary:#ddeaf8; --text-secondary:#93b8d8;
+  --text-muted:#6b8faa; --text-faint:#3d6080;
+  --text-on-dark:#c8dff0; --text-on-dark2:#60a5fa;
+  --acc-now:#e07b5a; --acc-now-bg:#2d1e18; --acc-now-br:#6b3020;
+  --acc-later:#d97706; --acc-later-bg:#211a0a; --acc-later-br:#5a3a00;
+  --acc-letgo:#2dd4bf; --acc-letgo-bg:#0d2420; --acc-letgo-br:#0f4a40;
+  --shadow:0 4px 30px rgba(0,0,0,0.35);
+}
+
+html, body { min-height:100%; background:var(--bg-page); font-family:'DM Sans',sans-serif; transition:background 0.3s; }
+body { display:flex; justify-content:center; align-items:flex-start; padding:20px 16px 48px; }
+
+.widget {
+  width:100%; max-width:420px; background:var(--bg-widget);
+  border-radius:var(--r-xl); border:1px solid var(--border);
+  box-shadow:var(--shadow); overflow:hidden;
+  transition:background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+/* Desktop */
+@media (min-width:700px) {
+  body { padding:36px 24px 64px; align-items:center; min-height:100vh; }
+  .widget { max-width:680px; }
+  .desktop-grid { display:grid !important; grid-template-columns:1fr 1fr; }
+  .col-left { border-right:1px solid var(--border); }
+  .body-section { padding:20px 20px 18px !important; }
+  .buckets { flex-direction:column !important; gap:6px !important; }
+  .bucket { flex-direction:row !important; align-items:center !important; padding:10px 12px !important; }
+  .bucket-sub { display:none !important; }
+  .bucket-count { position:static !important; margin-left:auto; }
+  .items-scroll { max-height:400px; }
+  textarea { min-height:100px; }
+  .mobile-divider { display:none !important; }
+}
+
+/* Header */
+.header { background:var(--bg-header); padding:20px 20px 18px; position:relative; overflow:hidden; transition:background 0.3s; }
+.hglow1 { position:absolute; width:180px; height:180px; border-radius:50%; background:radial-gradient(circle,rgba(96,165,250,0.12) 0%,transparent 70%); top:-60px; right:-40px; pointer-events:none; }
+.hglow2 { position:absolute; width:120px; height:120px; border-radius:50%; background:radial-gradient(circle,rgba(217,119,6,0.08) 0%,transparent 70%); bottom:-40px; left:20px; pointer-events:none; }
+.header-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.title-group { display:flex; align-items:center; gap:11px; }
+.brain-icon { width:36px; height:36px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.header h1 { font-family:'Lora',serif; font-size:18px; font-weight:500; color:var(--text-on-dark); letter-spacing:0.01em; line-height:1.1; }
+.header h1 em { font-style:italic; font-weight:400; color:var(--text-on-dark2); }
+.header-controls { display:flex; align-items:center; gap:8px; }
+.entry-pill { background:rgba(255,255,255,0.08); color:rgba(147,197,253,0.85); font-size:10.5px; font-weight:500; padding:3px 10px; border-radius:20px; border:1px solid rgba(147,197,253,0.2); letter-spacing:0.03em; white-space:nowrap; }
+
+.mode-toggle { width:38px; height:22px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); border-radius:11px; cursor:pointer; position:relative; transition:background 0.3s; flex-shrink:0; }
+.mode-toggle:hover { background:rgba(255,255,255,0.18); }
+.toggle-thumb { width:16px; height:16px; border-radius:50%; background:#fff; position:absolute; top:2px; left:2px; transition:transform 0.25s cubic-bezier(.34,1.56,.64,1), background 0.25s; display:flex; align-items:center; justify-content:center; }
+[data-theme="dark"] .toggle-thumb { transform:translateX(16px); background:var(--blue-400); }
+.toggle-icon { font-size:9px; line-height:1; }
+
+.prompt-card { background:rgba(255,255,255,0.05); border:1px solid rgba(147,197,253,0.15); border-radius:10px; padding:12px 14px 10px; }
+.prompt-label { font-size:9px; text-transform:uppercase; letter-spacing:0.14em; color:rgba(147,197,253,0.55); margin-bottom:5px; font-weight:500; }
+.prompt-text { font-family:'Lora',serif; font-style:italic; font-size:13.5px; color:var(--text-on-dark); line-height:1.55; min-height:21px; transition:opacity 0.35s ease; }
+.prompt-footer { display:flex; align-items:center; justify-content:space-between; margin-top:9px; }
+.prompt-dots { display:flex; gap:5px; }
+.pdot { width:5px; height:5px; border-radius:50%; background:rgba(147,197,253,0.2); cursor:pointer; border:none; padding:0; transition:background 0.2s, transform 0.2s; }
+.pdot:hover { background:rgba(147,197,253,0.45); }
+.pdot.active { background:var(--blue-300); transform:scale(1.2); }
+.next-prompt { background:none; border:none; color:rgba(147,197,253,0.5); font-size:11px; cursor:pointer; font-family:'DM Sans',sans-serif; padding:0; transition:color 0.2s; }
+.next-prompt:hover { color:var(--text-on-dark2); }
+
+/* Body */
+.desktop-grid { display:block; }
+.body-section { padding:16px 18px 12px; }
+
+.input-wrapper { background:var(--bg-input); border:1.5px solid var(--border); border-radius:var(--r-md); overflow:hidden; transition:border-color 0.2s, box-shadow 0.2s, background 0.3s; }
+.input-wrapper:focus-within { border-color:var(--blue-400); box-shadow:0 0 0 3px rgba(96,165,250,0.12); }
+textarea { width:100%; border:none; outline:none; background:transparent; padding:12px 14px 8px; font-family:'DM Sans',sans-serif; font-size:13.5px; color:var(--text-primary); line-height:1.65; resize:none; min-height:80px; display:block; transition:color 0.3s; }
+textarea::placeholder { color:var(--text-faint); font-style:italic; }
+.input-footer-bar { display:flex; align-items:center; justify-content:space-between; padding:6px 10px 8px; border-top:1px solid var(--border); transition:border-color 0.3s; }
+.kbd-hint { font-size:10.5px; color:var(--text-faint); }
+
+.tag-row { display:flex; gap:5px; }
+.tag-btn { padding:3px 10px; border-radius:20px; border:1px solid var(--border); background:transparent; color:var(--text-muted); font-size:11px; font-family:'DM Sans',sans-serif; font-weight:500; cursor:pointer; transition:all 0.15s; }
+.tag-btn:not(.sel):hover { background:var(--bg-surface); border-color:var(--border-md); }
+.tag-btn[data-tag="now"].sel   { color:var(--acc-now);   border-color:var(--acc-now-br);   background:var(--acc-now-bg);   }
+.tag-btn[data-tag="later"].sel { color:var(--acc-later); border-color:var(--acc-later-br); background:var(--acc-later-bg); }
+.tag-btn[data-tag="letgo"].sel { color:var(--acc-letgo); border-color:var(--acc-letgo-br); background:var(--acc-letgo-bg); }
+
+.add-btn { width:100%; margin-top:10px; padding:11px; background:var(--blue-800); color:#ddeaf8; border:none; border-radius:var(--r-md); font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; transition:background 0.15s, transform 0.1s; }
+[data-theme="dark"] .add-btn { background:#1d4580; color:#bdd8f8; }
+.add-btn:hover { background:var(--blue-700); }
+[data-theme="dark"] .add-btn:hover { background:#245298; }
+.add-btn:active { transform:scale(0.99); }
+
+.mobile-divider { display:flex; align-items:center; gap:10px; margin:16px 0 14px; }
+.div-line { flex:1; height:1px; background:var(--border); }
+.div-text { font-size:9.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-faint); }
+
+.buckets-label { font-size:9.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-faint); margin-bottom:10px; }
+@media (max-width:699px) { .buckets-label { display:none; } }
+.buckets { display:flex; gap:7px; margin-bottom:14px; }
+.bucket { flex:1; border-radius:var(--r-sm); padding:9px 10px; cursor:pointer; border:1.5px solid var(--border); background:var(--bg-surface); position:relative; transition:all 0.15s; }
+.bucket:hover { border-color:var(--border-md); }
+.bucket-label { font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:2px; color:var(--text-muted); }
+.bucket-sub { font-family:'Lora',serif; font-style:italic; font-size:10.5px; color:var(--text-faint); line-height:1.3; }
+.bucket-count { position:absolute; top:7px; right:8px; font-size:10px; font-weight:500; min-width:17px; height:17px; border-radius:20px; padding:0 4px; display:flex; align-items:center; justify-content:center; background:var(--border); color:var(--text-muted); transition:all 0.2s; }
+.bucket[data-b="all"].active   { border-color:var(--blue-400);    background:rgba(96,165,250,0.08); }
+.bucket[data-b="all"].active   .bucket-label { color:var(--blue-500); }
+.bucket[data-b="now"].active   { border-color:var(--acc-now-br);   background:var(--acc-now-bg);   }
+.bucket[data-b="now"].active   .bucket-label { color:var(--acc-now);   }
+.bucket[data-b="now"].active   .bucket-count { background:var(--acc-now-bg);   color:var(--acc-now);   border:1px solid var(--acc-now-br);   }
+.bucket[data-b="later"].active { border-color:var(--acc-later-br); background:var(--acc-later-bg); }
+.bucket[data-b="later"].active .bucket-label { color:var(--acc-later); }
+.bucket[data-b="later"].active .bucket-count { background:var(--acc-later-bg); color:var(--acc-later); border:1px solid var(--acc-later-br); }
+.bucket[data-b="letgo"].active { border-color:var(--acc-letgo-br); background:var(--acc-letgo-bg); }
+.bucket[data-b="letgo"].active .bucket-label { color:var(--acc-letgo); }
+.bucket[data-b="letgo"].active .bucket-count { background:var(--acc-letgo-bg); color:var(--acc-letgo); border:1px solid var(--acc-letgo-br); }
+
+.list-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.list-title { font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-muted); }
+.clear-done-btn { background:none; border:none; font-size:10.5px; color:var(--text-faint); cursor:pointer; font-family:'DM Sans',sans-serif; text-decoration:underline; text-underline-offset:2px; padding:0; transition:color 0.15s; }
+.clear-done-btn:hover { color:var(--acc-now); }
+.items-scroll { max-height:320px; overflow-y:auto; padding-right:2px; }
+.items-scroll::-webkit-scrollbar { width:3px; }
+.items-scroll::-webkit-scrollbar-thumb { background:var(--border-md); border-radius:2px; }
+.items-list { display:flex; flex-direction:column; gap:5px; }
+
+.item { display:flex; align-items:flex-start; gap:9px; padding:10px 11px; border-radius:var(--r-sm); background:var(--bg-surface); border:1px solid var(--border); animation:fadeUp 0.2s ease; transition:opacity 0.25s; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+.item.done { opacity:0.42; }
+.item.done .item-text { text-decoration:line-through; color:var(--text-faint); }
+.item-check { width:17px; height:17px; flex-shrink:0; border-radius:5px; border:1.5px solid var(--border-md); cursor:pointer; margin-top:2px; display:flex; align-items:center; justify-content:center; background:var(--bg-widget); transition:background 0.15s, border-color 0.15s; }
+.item.done .item-check { background:var(--blue-600); border-color:var(--blue-600); }
+.item-body { flex:1; min-width:0; }
+.item-text { font-size:13px; color:var(--text-primary); line-height:1.55; word-break:break-word; }
+.item-tag { display:inline-block; font-size:9.5px; font-weight:500; letter-spacing:0.05em; padding:2px 7px; border-radius:20px; margin-top:5px; font-family:'DM Sans',sans-serif; }
+.tag-now   { background:var(--acc-now-bg);   color:var(--acc-now);   }
+.tag-later { background:var(--acc-later-bg); color:var(--acc-later); }
+.tag-letgo { background:var(--acc-letgo-bg); color:var(--acc-letgo); }
+.item-del { background:none; border:none; padding:3px; cursor:pointer; color:var(--text-faint); flex-shrink:0; border-radius:4px; display:flex; align-items:center; transition:color 0.15s, background 0.15s; }
+.item-del:hover { color:var(--acc-now); background:var(--acc-now-bg); }
+.empty-state { text-align:center; padding:28px 16px; border:1.5px dashed var(--border); border-radius:10px; }
+.empty-state p { font-family:'Lora',serif; font-style:italic; font-size:13px; color:var(--text-muted); line-height:1.65; }
+.empty-state small { font-size:11px; color:var(--text-faint); display:block; margin-top:5px; }
+
+/* Footer */
+.widget-footer { padding:11px 20px 14px; border-top:1px solid var(--border); display:flex; align-items:center; gap:12px; transition:border-color 0.3s; }
+.affirmation { flex:1; font-family:'Lora',serif; font-style:italic; font-size:11.5px; color:var(--blue-500); line-height:1.45; }
+[data-theme="dark"] .affirmation { color:var(--blue-300); }
+.count-chip { font-size:10.5px; font-weight:500; color:var(--text-muted); background:var(--bg-surface); padding:3px 10px; border-radius:20px; border:1px solid var(--border); white-space:nowrap; flex-shrink:0; }
+
+/* Notion Panel */
+.notion-section { border-top:1px solid var(--border); transition:border-color 0.3s; }
+.notion-toggle { width:100%; display:flex; align-items:center; justify-content:space-between; padding:11px 20px; background:none; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; transition:background 0.15s; }
+.notion-toggle:hover { background:var(--bg-surface); }
+.notion-toggle-left { display:flex; align-items:center; gap:9px; }
+.notion-logo { width:18px; height:18px; border-radius:4px; background:var(--text-primary); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background 0.3s; }
+.notion-label { font-size:12px; font-weight:500; color:var(--text-secondary); }
+.notion-toggle-right { display:flex; align-items:center; gap:8px; }
+.notion-hint { font-size:10.5px; color:var(--text-faint); }
+.notion-chevron { color:var(--text-faint); transition:transform 0.25s ease; display:flex; align-items:center; }
+.notion-chevron.open { transform:rotate(180deg); }
+.notion-body { display:none; padding:0 16px 16px; }
+.notion-body.open { display:block; }
+
+.nbucket-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 12px; border-radius:var(--r-sm);
+  border:1px solid var(--border); background:var(--bg-surface);
+  margin-bottom:7px; transition:border-color 0.2s, background 0.2s;
+}
+.nbucket-row:hover { border-color:var(--border-md); }
+.nbucket-info { display:flex; align-items:center; gap:10px; }
+.nbucket-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.nbucket-name { font-size:13px; font-weight:500; color:var(--text-primary); line-height:1.2; }
+.nbucket-sub { font-size:10.5px; color:var(--text-faint); margin-top:1px; font-style:italic; font-family:'Lora',serif; }
+.nbucket-copy {
+  display:flex; align-items:center; gap:6px;
+  padding:6px 13px; border-radius:var(--r-sm);
+  border:1px solid var(--border-md); background:var(--bg-widget);
+  color:var(--text-secondary); font-family:'DM Sans',sans-serif;
+  font-size:12px; font-weight:500; cursor:pointer;
+  transition:all 0.15s; white-space:nowrap; flex-shrink:0;
+}
+.nbucket-copy:hover { background:var(--blue-800); color:#ddeaf8; border-color:var(--blue-800); }
+[data-theme="dark"] .nbucket-copy:hover { background:#1d4580; color:#bdd8f8; border-color:#1d4580; }
+.nbucket-copy:active { transform:scale(0.97); }
+.nbucket-copy.copied { background:#0d9488 !important; color:#fff !important; border-color:#0d9488 !important; }
+.nbucket-copy.empty { opacity:0.4; cursor:not-allowed; }
+
+.notion-tip { margin:10px 0 12px; font-size:10.5px; color:var(--text-faint); line-height:1.6; display:flex; gap:6px; }
+.notion-tip strong { font-weight:500; color:var(--text-muted); }
+.nclear-row { display:flex; justify-content:flex-end; padding-top:4px; }
+.clear-all-btn { padding:6px 12px; background:none; border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text-faint); font-family:'DM Sans',sans-serif; font-size:11px; cursor:pointer; transition:border-color 0.15s, color 0.15s, background 0.15s; }
+.clear-all-btn:hover { border-color:var(--acc-now-br); color:var(--acc-now); background:var(--acc-now-bg); }
+</style>
+</head>
+<body>
+<div class="widget">
+
+  <div class="header">
+    <div class="hglow1"></div>
+    <div class="hglow2"></div>
+    <div class="header-top">
+      <div class="title-group">
+        <div class="brain-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M3 5h12M7 5V3.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5V5" stroke="rgba(200,223,240,0.8)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 5l.85 9.1a1 1 0 0 0 1 .9h6.3a1 1 0 0 0 1-.9L14 5" stroke="rgba(200,223,240,0.8)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7 8v4.5M9 8v4.5M11 8v4.5" stroke="rgba(147,197,253,0.55)" stroke-width="1.1" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1>Brain <em>Dump</em></h1>
+      </div>
+      <div class="header-controls">
+        <span class="entry-pill" id="entry-pill">0 thoughts</span>
+        <button class="mode-toggle" onclick="toggleMode()" title="Toggle dark/light mode">
+          <div class="toggle-thumb">
+            <span class="toggle-icon" id="toggle-icon">☀</span>
+          </div>
+        </button>
+      </div>
+    </div>
+    <div class="prompt-card">
+      <div class="prompt-label">A gentle nudge</div>
+      <div class="prompt-text" id="prompt-text">Loading…</div>
+      <div class="prompt-footer">
+        <div class="prompt-dots" id="prompt-dots"></div>
+        <button class="next-prompt" onclick="nextPrompt()">next nudge →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="desktop-grid">
+    <div class="col-left body-section">
+      <div class="input-wrapper">
+        <textarea id="main-ta" placeholder="Just start typing… nothing is too small or too silly." rows="3"></textarea>
+        <div class="input-footer-bar">
+          <span class="kbd-hint">↵ Enter to add</span>
+          <div class="tag-row">
+            <button class="tag-btn sel" data-tag="now"   onclick="pickTag(this)">Now</button>
+            <button class="tag-btn"     data-tag="later" onclick="pickTag(this)">Later</button>
+            <button class="tag-btn"     data-tag="letgo" onclick="pickTag(this)">Let go</button>
+          </div>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addItem()">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Drop it here
+      </button>
+      <div class="mobile-divider">
+        <div class="div-line"></div><span class="div-text">Sort your thoughts</span><div class="div-line"></div>
+      </div>
+      <div>
+        <div class="buckets-label">Filter by bucket</div>
+        <div class="buckets">
+          <div class="bucket active" data-b="all"   onclick="setFilter(this)"><div class="bucket-label">All</div><div class="bucket-sub">everything</div><span class="bucket-count" id="c-all">0</span></div>
+          <div class="bucket"        data-b="now"   onclick="setFilter(this)"><div class="bucket-label">Now</div><div class="bucket-sub">act on it</div><span class="bucket-count" id="c-now">0</span></div>
+          <div class="bucket"        data-b="later" onclick="setFilter(this)"><div class="bucket-label">Later</div><div class="bucket-sub">can wait</div><span class="bucket-count" id="c-later">0</span></div>
+          <div class="bucket"        data-b="letgo" onclick="setFilter(this)"><div class="bucket-label">Let go</div><div class="bucket-sub">release</div><span class="bucket-count" id="c-letgo">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-right body-section">
+      <div class="list-header" id="list-header" style="display:none;">
+        <span class="list-title" id="list-title">All thoughts</span>
+        <button class="clear-done-btn" onclick="clearDone()">Clear done</button>
+      </div>
+      <div class="items-scroll">
+        <div class="items-list" id="items-list">
+          <div class="empty-state">
+            <p>Your mind is full of storms.<br>Let's clear the sky.</p>
+            <small>Type anything to begin.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="widget-footer">
+    <div class="affirmation" id="affirmation">You don't have to hold it all at once.</div>
+    <div class="count-chip" id="count-chip">0 left</div>
+  </div>
+
+  <div class="notion-section">
+    <button class="notion-toggle" onclick="toggleNotion()">
+      <div class="notion-toggle-left">
+        <div class="notion-logo">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><rect x="1" y="1" width="9" height="9" rx="1.5" fill="white"/><path d="M3 3.5h5M3 5.5h3.5M3 7.5h4" stroke="#1a1a1a" stroke-width="1.1" stroke-linecap="round"/></svg>
+        </div>
+        <span class="notion-label">Copy to Notion</span>
+      </div>
+      <div class="notion-toggle-right">
+        <span class="notion-hint">one click per bucket</span>
+        <span class="notion-chevron" id="notion-chevron">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </div>
+    </button>
+
+    <div class="notion-body" id="notion-body">
+
+      <div class="nbucket-row">
+        <div class="nbucket-info">
+          <span class="nbucket-dot" style="background:var(--acc-now)"></span>
+          <div>
+            <div class="nbucket-name">Now</div>
+            <div class="nbucket-sub" id="ns-now">0 items</div>
+          </div>
+        </div>
+        <button class="nbucket-copy" id="ncopy-now" data-bucket="now" onclick="copyBucket('now', this)">
+          <svg width="12" height="12" viewBox="0 0 13 13" fill="none"><rect x="1" y="4" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M4 4V2.5A1.5 1.5 0 0 1 5.5 1H10.5A1.5 1.5 0 0 1 12 2.5V7.5A1.5 1.5 0 0 1 10.5 9H9" stroke="currentColor" stroke-width="1.2"/></svg>
+          Copy
+        </button>
+      </div>
+
+      <div class="nbucket-row">
+        <div class="nbucket-info">
+          <span class="nbucket-dot" style="background:var(--acc-later)"></span>
+          <div>
+            <div class="nbucket-name">Later</div>
+            <div class="nbucket-sub" id="ns-later">0 items</div>
+          </div>
+        </div>
+        <button class="nbucket-copy" id="ncopy-later" data-bucket="later" onclick="copyBucket('later', this)">
+          <svg width="12" height="12" viewBox="0 0 13 13" fill="none"><rect x="1" y="4" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M4 4V2.5A1.5 1.5 0 0 1 5.5 1H10.5A1.5 1.5 0 0 1 12 2.5V7.5A1.5 1.5 0 0 1 10.5 9H9" stroke="currentColor" stroke-width="1.2"/></svg>
+          Copy
+        </button>
+      </div>
+
+      <div class="nbucket-row">
+        <div class="nbucket-info">
+          <span class="nbucket-dot" style="background:var(--acc-letgo)"></span>
+          <div>
+            <div class="nbucket-name">Let go</div>
+            <div class="nbucket-sub" id="ns-letgo">0 items</div>
+          </div>
+        </div>
+        <button class="nbucket-copy" id="ncopy-letgo" data-bucket="letgo" onclick="copyBucket('letgo', this)">
+          <svg width="12" height="12" viewBox="0 0 13 13" fill="none"><rect x="1" y="4" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M4 4V2.5A1.5 1.5 0 0 1 5.5 1H10.5A1.5 1.5 0 0 1 12 2.5V7.5A1.5 1.5 0 0 1 10.5 9H9" stroke="currentColor" stroke-width="1.2"/></svg>
+          Copy
+        </button>
+      </div>
+
+      <div class="notion-tip">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="flex-shrink:0;margin-top:2px;opacity:0.5;"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1"/><path d="M6 5.5v3M6 3.5v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <span>Click Copy on a bucket → go to your Notion page → press <strong>Ctrl+V</strong> (Cmd+V). Each thought pastes as its own checkbox block.</span>
+      </div>
+
+      <div class="nclear-row">
+        <button class="clear-all-btn" onclick="clearAll()">Clear all thoughts</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── All state declared before anything uses it ──
+var PROMPTS = [
+  "What's taking up space in your head right now?",
+  "What do you keep forgetting to think about?",
+  "What would feel lighter once it's written down?",
+  "What's been quietly buzzing in the background?",
+  "What's one thing you haven't said out loud yet?",
+  "What are you secretly afraid of forgetting?",
+  "What needs to come out before you can focus?"
+];
+var AFFIRMATIONS = [
+  "You don't have to hold it all at once.",
+  "Getting it out is the first brave step.",
+  "Nothing here is too small to matter.",
+  "You're allowed to take up space on this page.",
+  "One thought at a time. You've got this.",
+  "Your brain is doing its best. Help it out.",
+  "This is a safe place for the messy stuff.",
+  "Progress, not perfection. Always.",
+  "The page can hold what your mind can't."
+];
+
+var curPromptIdx = 0;
+var selTag       = 'now';
+var curFilter    = 'all';
+var notionOpen   = false;
+var curFmt       = 'checklist';
+var items        = [];
+
+// ── Persist ──
+try { items = JSON.parse(localStorage.getItem('bd3-items') || '[]'); } catch(e) { items = []; }
+var theme = localStorage.getItem('bd3-theme') || 'light';
+document.documentElement.setAttribute('data-theme', theme);
+document.getElementById('toggle-icon').textContent = theme === 'dark' ? '☾' : '☀';
+
+function save() { try { localStorage.setItem('bd3-items', JSON.stringify(items)); } catch(e) {} }
+
+// ── Theme toggle ──
+function toggleMode() {
+  theme = theme === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('toggle-icon').textContent = theme === 'dark' ? '☾' : '☀';
+  try { localStorage.setItem('bd3-theme', theme); } catch(e) {}
+}
+
+// ── Prompts ──
+function buildDots() {
+  var el = document.getElementById('prompt-dots');
+  el.innerHTML = '';
+  PROMPTS.forEach(function(_, i) {
+    var b = document.createElement('button');
+    b.className = 'pdot' + (i === curPromptIdx ? ' active' : '');
+    b.onclick = (function(idx) { return function() { goPrompt(idx); }; })(i);
+    el.appendChild(b);
+  });
+}
+function goPrompt(i) {
+  curPromptIdx = i;
+  var pt = document.getElementById('prompt-text');
+  pt.style.opacity = '0';
+  setTimeout(function() {
+    pt.textContent = PROMPTS[curPromptIdx];
+    pt.style.opacity = '1';
+    buildDots();
+  }, 300);
+}
+function nextPrompt() { goPrompt((curPromptIdx + 1) % PROMPTS.length); }
+goPrompt(Math.floor(Math.random() * PROMPTS.length));
+setInterval(nextPrompt, 8000);
+
+// ── Tags ──
+function pickTag(btn) {
+  selTag = btn.dataset.tag;
+  document.querySelectorAll('.tag-btn').forEach(function(b) { b.classList.remove('sel'); });
+  btn.classList.add('sel');
+}
+
+// ── Filter ──
+function setFilter(el) {
+  curFilter = el.dataset.b;
+  document.querySelectorAll('.bucket').forEach(function(b) { b.classList.remove('active'); });
+  el.classList.add('active');
+  render();
+}
+
+// ── Add ──
+function addItem() {
+  var ta = document.getElementById('main-ta');
+  var text = ta.value.trim();
+  if (!text) { ta.focus(); return; }
+  items.unshift({ id: Date.now(), text: text, tag: selTag, done: false });
+  ta.value = '';
+  save(); render(); rotateAffirmation(); ta.focus();
+}
+document.getElementById('main-ta').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addItem(); }
+});
+
+// ── Toggle done ──
+function toggleDone(id) {
+  var it = items.find(function(i) { return i.id === id; });
+  if (it) { it.done = !it.done; save(); render(); }
+}
+
+// ── Delete ──
+function delItem(id) {
+  items = items.filter(function(i) { return i.id !== id; });
+  save(); render();
+}
+
+// ── Clear done ──
+function clearDone() {
+  items = items.filter(function(i) { return !i.done; });
+  save(); render();
+}
+
+// ── Clear all ──
+function clearAll() {
+  if (!items.length) return;
+  if (!window.confirm('Clear all ' + items.length + ' thought' + (items.length !== 1 ? 's' : '') + '? This cannot be undone.')) return;
+  items = []; save(); render();
+  if (notionOpen) updateBucketCounts();
+}
+
+// ── Affirmation ──
+document.getElementById('affirmation').style.transition = 'opacity 0.35s ease';
+function rotateAffirmation() {
+  var el = document.getElementById('affirmation');
+  el.style.opacity = '0';
+  setTimeout(function() {
+    el.textContent = AFFIRMATIONS[Math.floor(Math.random() * AFFIRMATIONS.length)];
+    el.style.opacity = '1';
+  }, 350);
+}
+
+// ── Escape HTML ──
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// ── Render ──
+function render() {
+  var counts = { all: items.length, now: 0, later: 0, letgo: 0 };
+  items.forEach(function(i) { if (counts[i.tag] !== undefined) counts[i.tag]++; });
+  document.getElementById('c-all').textContent   = counts.all;
+  document.getElementById('c-now').textContent   = counts.now;
+  document.getElementById('c-later').textContent = counts.later;
+  document.getElementById('c-letgo').textContent = counts.letgo;
+
+  var active = items.filter(function(i) { return !i.done; }).length;
+  document.getElementById('entry-pill').textContent = items.length + (items.length === 1 ? ' thought' : ' thoughts');
+  document.getElementById('count-chip').textContent = active + ' left';
+
+  var lh = document.getElementById('list-header');
+  lh.style.display = items.length ? 'flex' : 'none';
+  var titles = { all:'All thoughts', now:'Needs action', later:'Can wait', letgo:'Releasing' };
+  document.getElementById('list-title').textContent = titles[curFilter] || 'All thoughts';
+
+  var vis  = curFilter === 'all' ? items : items.filter(function(i) { return i.tag === curFilter; });
+  var list = document.getElementById('items-list');
+  if (!vis.length) {
+    list.innerHTML = items.length
+      ? '<div class="empty-state"><p>Nothing in this bucket yet.</p><small>Switch filter or add something new.</small></div>'
+      : '<div class="empty-state"><p>Your mind is full of storms.<br>Let\'s clear the sky.</p><small>Type anything to begin.</small></div>';
+    if (notionOpen) updateBucketCounts();
+    return;
+  }
+  var tagCls  = { now:'tag-now', later:'tag-later', letgo:'tag-letgo' };
+  var tagText = { now:'Now',     later:'Later',      letgo:'Let go'   };
+  list.innerHTML = vis.map(function(item) {
+    var chk = item.done
+      ? '<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5 4.5-4" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      : '';
+    return '<div class="item' + (item.done ? ' done' : '') + '">'
+      + '<div class="item-check" onclick="toggleDone(' + item.id + ')">' + chk + '</div>'
+      + '<div class="item-body"><div class="item-text">' + esc(item.text) + '</div>'
+      + '<span class="item-tag ' + (tagCls[item.tag]||'') + '">' + (tagText[item.tag]||'') + '</span></div>'
+      + '<button class="item-del" onclick="delItem(' + item.id + ')" title="Remove">'
+      + '<svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M1.5 1.5l6 6M7.5 1.5l-6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+      + '</button></div>';
+  }).join('');
+  if (notionOpen) updateBucketCounts();
+}
+
+// ── Notion panel ──
+function toggleNotion() {
+  notionOpen = !notionOpen;
+  document.getElementById('notion-body').classList.toggle('open', notionOpen);
+  document.getElementById('notion-chevron').classList.toggle('open', notionOpen);
+  if (notionOpen) updateBucketCounts();
+}
+
+function updateBucketCounts() {
+  var counts = { now:0, later:0, letgo:0 };
+  items.forEach(function(i) { if (counts[i.tag] !== undefined) counts[i.tag]++; });
+  ['now','later','letgo'].forEach(function(b) {
+    var el = document.getElementById('ns-' + b);
+    var btn = document.getElementById('ncopy-' + b);
+    if (!el || !btn) return;
+    var n = counts[b];
+    el.textContent = n === 0 ? 'nothing here yet' : n === 1 ? '1 item' : n + ' items';
+    if (n === 0) { btn.classList.add('empty'); btn.disabled = true; }
+    else         { btn.classList.remove('empty'); btn.disabled = false; }
+  });
+}
+
+function copyBucket(bucket, btn) {
+  var bucketItems = items.filter(function(i) { return i.tag === bucket && !i.done; });
+  if (!bucketItems.length) return;
+  // One thought per line — plain text, no headers, pastes into Notion as clean checkbox blocks
+  var lines = bucketItems.map(function(i) { return i.text.replace(/\n/g, ' '); });
+  var txt = lines.join('\n');
+
+  function showCopied() {
+    var orig = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l2.5 2.5 5.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Copied!';
+    setTimeout(function() {
+      btn.classList.remove('copied');
+      btn.innerHTML = orig;
+    }, 2000);
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(showCopied).catch(function() { fallbackCopy(txt, showCopied); });
+  } else {
+    fallbackCopy(txt, showCopied);
+  }
+}
+
+function fallbackCopy(txt, cb) {
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); cb(); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+// ── Init ──
+render();
+</script>
+</body>
+</html>
